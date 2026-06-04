@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>小红书评论 · 批量采集</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #1f1f1f;
+      background: #fafafa;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p.hint { font-size: 13px; color: #888; margin: 0 0 16px; line-height: 1.6; }
+    .stat {
+      background: #fff5f6; border: 1px solid #ffd9dd; border-radius: 10px;
+      padding: 10px 14px; font-size: 13px; color: #555; margin-bottom: 16px;
+    }
+    .stat b { color: #ff2741; font-size: 17px; }
+    textarea {
+      width: 100%; height: 200px; box-sizing: border-box; resize: vertical;
+      border: 1px solid #ddd; border-radius: 10px; padding: 12px;
+      font-size: 13px; font-family: ui-monospace, Menlo, monospace; line-height: 1.6;
+    }
+    .row { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+    button {
+      padding: 10px 18px; font-size: 14px; font-weight: 600;
+      border: none; border-radius: 8px; cursor: pointer;
+    }
+    .primary { color: #fff; background: #ff2741; }
+    .primary:disabled { background: #ffb3bc; cursor: default; }
+    .ghost { color: #ff2741; background: #fff; border: 1px solid #ffb3bc; }
+    .link { color: #999; background: transparent; font-weight: 400; }
+    .opt { display: block; font-size: 13px; color: #666; margin: 12px 0 4px; }
+    .opt input { width: 72px; padding: 5px 7px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+    #bar { height: 8px; background: #eee; border-radius: 5px; overflow: hidden; margin: 8px 0; display: none; }
+    #barFill { height: 100%; width: 0; background: #ff2741; transition: width .3s; }
+    #log {
+      margin-top: 14px; font-size: 12px; line-height: 1.7; color: #444;
+      background: #fff; border: 1px solid #eee; border-radius: 10px;
+      padding: 12px; max-height: 280px; overflow: auto; white-space: pre-wrap;
+    }
+    .log-ok { color: #1a9c4b; }
+    .log-err { color: #d11; }
+    .log-skip { color: #b88600; }
+  </style>
+</head>
+<body>
+  <h1>批量采集小红书评论</h1>
+  <p class="hint">
+    每行粘贴一个帖子链接（含 <code>xsec_token</code> 的完整链接，从小红书复制分享/地址栏即可）。
+    点开始后会逐个自动打开、滚动加载、采集，全部累积去重到同一处，跑完一键导出。
+  </p>
+
+  <div class="stat">已累积：<b id="nComments">0</b> 条评论 · <b id="nPosts">0</b> 篇帖子</div>
+
+  <textarea id="urls" placeholder="https://www.xiaohongshu.com/explore/xxxx?xsec_token=...&#10;https://www.xiaohongshu.com/explore/yyyy?xsec_token=...&#10;..."></textarea>
+
+  <label class="opt">每帖最多采
+    <input id="maxN" type="number" min="0" step="10" value="0" />
+    条评论（0 = 不限；设小一点更快也更不易触发风控）</label>
+
+  <div id="bar"><div id="barFill"></div></div>
+
+  <div class="row">
+    <button class="primary" id="start">开始批量采集</button>
+    <button class="primary" id="resume" style="display:none">验证完成，继续</button>
+    <button class="ghost" id="stop" style="display:none">停止</button>
+    <button class="ghost" id="export">导出全部 Excel</button>
+    <button class="link" id="clear">清空已采集数据</button>
+  </div>
+
+  <div id="log"></div>
+
+  <div id="failBox" style="display:none; margin-top:18px;">
+    <h1 style="font-size:15px; color:#d11;">没抓到的帖子（<span id="failN">0</span>）</h1>
+    <p class="hint">下面是失败的链接和原因。点按钮可一键填回上方输入框，重新只跑这些。</p>
+    <textarea id="failUrls" readonly style="height:120px;"></textarea>
+    <div class="row">
+      <button class="ghost" id="retry">把这些填回去重试</button>
+    </div>
+  </div>
+
+  <script src="xlsx.full.min.js"></script>
+  <script src="common.js"></script>
+  <script src="batch.js"></script>
+</body>
+</html>

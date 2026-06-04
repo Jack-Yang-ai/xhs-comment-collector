@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root { color-scheme: light; }
+    body {
+      width: 280px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #fff;
+      color: #1f1f1f;
+    }
+    h1 { font-size: 14px; margin: 0 0 4px; }
+    p.hint { font-size: 12px; color: #888; margin: 0 0 12px; line-height: 1.5; }
+    .stat {
+      background: #fff5f6;
+      border: 1px solid #ffd9dd;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    .stat b { color: #ff2741; font-size: 15px; }
+    button {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .primary { color: #fff; background: #ff2741; }
+    .primary:disabled { background: #ffb3bc; cursor: default; }
+    .ghost { color: #ff2741; background: #fff; border: 1px solid #ffb3bc; }
+    .link { color: #999; background: transparent; font-weight: 400; font-size: 12px; margin: 0; }
+    .opt { display: block; font-size: 12px; color: #666; margin-bottom: 10px; }
+    .opt input { width: 64px; padding: 4px 6px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; }
+    #status { font-size: 12px; margin-top: 6px; min-height: 16px; line-height: 1.5; color: #555; }
+    #status.err { color: #d11; }
+    #status.ok { color: #1a9c4b; }
+  </style>
+</head>
+<body>
+  <h1>小红书评论采集</h1>
+  <p class="hint">每篇帖子点「采集本帖」攒进本地（自动去重），最后一键合并导出一个 Excel。</p>
+
+  <div class="stat" id="stat">已累积：<b id="nComments">0</b> 条评论 · <b id="nPosts">0</b> 篇帖子</div>
+
+  <label class="opt">每帖最多采
+    <input id="maxN" type="number" min="0" step="10" value="0" />
+    条（0 = 不限）</label>
+
+  <button class="primary" id="collect">采集本帖</button>
+  <button class="ghost" id="batch">批量采集（贴链接）</button>
+  <button class="ghost" id="export">导出全部 Excel</button>
+  <button class="link" id="clear">清空已采集数据</button>
+
+  <div id="status"></div>
+
+  <script src="xlsx.full.min.js"></script>
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
